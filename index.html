@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>氫能中心設備地圖</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="勤益科大氫能與燃料電池永續發展中心的 3D 設備地圖。旋轉、縮放廠房模型，點 13 台機台看部位標示、照片、規格和用途，每台都有一分鐘的動手玩任務。">
+<meta name="theme-color" content="#f2bf1d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b230a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://kungmengchien.uk/hfsdc-map/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="氫能中心設備地圖">
+<meta property="og:description" content="13 台機台都能看 3D 模型、照片和規格，還能動手玩：開氫能車爬坡、鍍 100 奈米的鋁、銑流道。學生整理的導覽，不是中心的官方網站。">
+<meta property="og:url" content="https://kungmengchien.uk/hfsdc-map/">
+<meta property="og:image" content="https://kungmengchien.uk/hfsdc-map/og.png?v=20261228a">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"WDXL Lubrifont TC";src:url(fonts/lubrifont.woff2?v=20261228a) format("woff2");font-display:swap}
+:root{color-scheme:light;--ground:#f2bf1d;--ink:#18140a;--paper:#fff;--soft:#5c553f;--line:#18140a24;--fill:#fbeebd;--red:#cf2a1d;--redink:#fff;--disp:"WDXL Lubrifont TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ground:#2b230a;--ink:#fbf0cf;--paper:#1a160b;--soft:#cbbd8d;--line:#fbf0cf26;--fill:#3a300f;--red:#ff6a55;--redink:#1a160b}}
+:root[data-theme=dark]{color-scheme:dark;--ground:#2b230a;--ink:#fbf0cf;--paper:#1a160b;--soft:#cbbd8d;--line:#fbf0cf26;--fill:#3a300f;--red:#ff6a55;--redink:#1a160b}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--ground);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p,ul,dl,dd,figure{margin:0}ul{padding:0;list-style:none}a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.no{font:400 1em/1 var(--disp);display:inline-grid;place-items:center;flex:none;min-width:1.5em;height:1.45em;padding:0 .24em;background:var(--ink);color:var(--ground)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:absolute;z-index:4;left:0;top:0;right:140px;padding:14px 0 0 16px;pointer-events:none}
+#top h1{font-size:clamp(29px,8.2vw,44px)}#top p{font-size:13px;line-height:1.4;margin-top:5px}@media (max-width:1079px),(max-height:540px){#top{transition:opacity .25s}.open #top{opacity:0}}
+#map{position:sticky;z-index:1;top:0;height:56vh;height:56svh;min-height:330px;overflow:hidden;background:var(--ground);user-select:none;-webkit-user-select:none;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}#gl:active{cursor:grabbing}#gl:focus-visible{outline-offset:-4px}
+#load{position:absolute;inset:auto 16px 45%;margin:auto;text-align:center;font-size:15px}
+#tools{position:absolute;z-index:5;right:12px;top:12px;display:flex;gap:6px}
+#tools button{min-width:44px;height:44px;padding:0 10px;background:var(--ink);color:var(--ground);font:400 18px/1 var(--disp)}#tools button[aria-pressed=true]{background:var(--red);color:var(--redink)}
+#b-in,#b-out{display:none;font-size:24px!important}
+.no3d #tools,.no3d #pins,.no3d #hint{display:none}.no3d #map{height:200px;min-height:0}.no3d #load{inset:auto 16px 24px}
+#hint{position:absolute;z-index:1;left:16px;right:16px;bottom:12px;margin:0;font-size:13.5px;line-height:1.3;pointer-events:none;opacity:0;transition:opacity .3s}.ready:not(.open):not(.used):not(.plan) #hint{opacity:1}#hint span{display:none}
+#pins,#tags,#leads{position:absolute;inset:0;pointer-events:none;z-index:1}#tags{z-index:2}#leads{width:100%;height:100%}
+#pins{transition:opacity .25s;opacity:0}.ready #pins{opacity:1}#pins.off,.ready #pins.off{opacity:0;visibility:hidden}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;white-space:nowrap;background:var(--paper);color:var(--ink);font:400 15px/1 var(--disp);box-shadow:0 0 0 1.5px var(--ink);pointer-events:auto;transition:opacity .2s}
+.pin::after{content:"";position:absolute;inset:-9px -5px}
+.pin i{position:absolute;left:calc(50% - var(--dx,0px) - 1px);top:100%;width:2px;height:var(--s,14px);background:var(--ink);pointer-events:none}
+.pin b{font-weight:400;padding:5px 5px 5px 6px;background:var(--ink);color:var(--ground);min-width:22px;text-align:center}.pin em{font-style:normal;padding:4px 6px 4px 5px}
+.pin.hot b,.pin:focus-visible b{background:var(--red);color:var(--redink)}
+.pin.dim{opacity:.16}
+.few .pin em{display:none}.few .pin.hot em{display:block}.few .pin b{min-width:26px;padding:6px 6px}
+#tags{opacity:0;transition:opacity .2s}#leads{opacity:0;transition:opacity .2s}#tags.on,#leads.on{opacity:1}
+#tags span{position:absolute;left:0;top:0;padding:3px 7px;background:var(--paper);box-shadow:0 0 0 1.5px var(--ink);font:400 16px/1.15 var(--disp);white-space:nowrap}
+#leads path{stroke:var(--ink);stroke-width:1.6;fill:none}#leads circle{fill:var(--red);stroke:var(--paper);stroke-width:1.5}
+#hint b{font-weight:400}
+@media (max-width:379px){.pin{font-size:14px}}
+</style>
+<header id="top"><h1>氫能中心設備地圖</h1><p>國立勤益科技大學<br>氫能與燃料電池永續發展中心</p></header>
+<section id="map" aria-label="3D 設備地圖">
+  <canvas id="gl" tabindex="0" role="img" aria-label="氫能中心的 3D 模型。拖曳可旋轉，兩指或滾輪可縮放；鍵盤用方向鍵旋轉、加減鍵縮放。設備名稱在旁邊的清單。"></canvas>
+  <div id="pins"></div><svg id="leads" aria-hidden="true"></svg><div id="tags" aria-hidden="true"></div>
+  <p id="load" role="status">3D 地圖載入中…</p><p id="hint">拖曳旋轉，<span>滾輪</span><b>兩指</b>縮放，點機台看介紹</p>
+  <div id="tools"><button type="button" id="b-in" aria-label="放大">+</button><button type="button" id="b-out" aria-label="縮小">-</button><button type="button" id="b-plan" aria-pressed="false">平面圖</button><button type="button" id="b-home">全景</button></div>
+</section>
+
+<style>
+#sheet{position:relative;z-index:6;background:var(--paper);min-height:calc(100vh - 56vh);min-height:calc(100svh - 56svh)}
+#detail{display:none}.open #detail{display:block}.open #list{display:none}
+#cats{display:flex;gap:4px;overflow-x:auto;padding:12px 16px 10px;position:sticky;top:0;z-index:2;background:var(--paper);scrollbar-width:none}
+#cats button{flex:none;height:44px;padding:0 13px;font:400 18px/1 var(--disp);border:1.5px solid var(--ink)}#cats button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+#rows li+li:not([hidden]){border-top:1px solid var(--line)}#rows{padding:0 16px}#rows li[hidden]{display:none}
+#rows a{display:flex;align-items:center;gap:13px;padding:9px 0;min-height:58px}#rows .no{font-size:21px;min-width:36px;height:34px}
+#rows span{font:400 22px/1.15 var(--disp)}#rows small{display:block;font:14px/1.45 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--soft)}
+#rows a:hover .no{background:var(--red);color:var(--redink)}
+#about{padding:18px 16px 32px;font-size:14px;line-height:1.65;color:var(--soft)}#about p+p{margin-top:8px}#about a{text-decoration:underline;text-underline-offset:3px}
+
+.bar{position:sticky;top:0;z-index:2;display:flex;background:var(--ink);color:var(--ground);font:400 18px/1 var(--disp)}
+.bar a{display:grid;place-items:center;height:48px;padding:0 16px}.bar a:first-child{margin-right:auto}.bar a:first-child::before,.bar a:nth-child(2)::before,.bar a:nth-child(3)::after{content:"";width:9px;height:9px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+.bar a{display:flex;align-items:center;gap:8px}.bar a:nth-child(3)::after{transform:rotate(225deg)}.bar a:hover{background:var(--red);color:var(--redink)}
+#detail>header{display:grid;grid-template-columns:auto 1fr;column-gap:13px;align-items:center;padding:20px 16px 0}
+#detail>header .no{font-size:34px;min-width:50px;height:50px;background:var(--red);color:var(--redink)}#detail h2{font-size:clamp(31px,8.4vw,40px);outline:0}#detail>header p{grid-column:2;color:var(--soft);font-size:15px;margin-top:3px}
+.lead{padding:14px 16px 0;font-size:17px;line-height:1.65;max-width:36em}
+.pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 16px 4px;scroll-padding:16px}.pics figure{flex:none;scroll-snap-align:start;width:min(84%,calc(var(--r)*216px))}.pics img{display:block;width:100%;height:auto;background:var(--fill)}
+.pics figcaption{font-size:13.5px;color:var(--soft);padding-top:5px}
+#detail section{padding:24px 16px 0}#detail h3{font-size:25px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.big{display:flex;flex-wrap:wrap;gap:4px 26px;padding:12px 0 10px;font-size:14.5px;line-height:1.4;color:var(--soft)}.big strong{display:block;font:400 clamp(36px,10vw,46px)/1.05 var(--disp);color:var(--ink);white-space:nowrap}.big small{font-size:.52em}
+dl>div{display:grid;grid-template-columns:7.2em 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5}dl>div:first-child{border-top:0}.big+dl>div:first-child{border-top:1px solid var(--line)}dt{color:var(--soft)}
+#detail section>ul:not(.big)>li{padding:8px 0 8px 20px;position:relative;border-top:1px solid var(--line);line-height:1.55}#detail section>ul:not(.big)>li:first-child{border-top:0}#detail section>ul:not(.big)>li::before{content:"";position:absolute;left:1px;top:17px;width:8px;height:8px;background:var(--ink)}
+.next{display:flex;align-items:center;gap:14px;margin-top:30px;padding:16px;background:var(--ground)}.next .no{font-size:26px;min-width:42px;height:42px}.next span{font-size:14px;line-height:1.3}.next strong{display:block;font:400 25px/1.1 var(--disp)}.next:hover{background:var(--ink);color:var(--ground)}.next:hover .no{background:var(--ground);color:var(--ink)}
+
+@media (min-width:640px) and (max-width:1079px){#rows{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}#rows li:nth-child(2){border-top:0!important}}
+@media (min-width:640px) and (max-height:540px){body{display:grid;grid-template-columns:1.15fr 1fr;align-items:start}#top{right:50%}#map{height:100vh;height:100svh;min-height:0}#sheet{min-height:100vh}#rows{display:block}}
+@media (min-width:1080px) and (min-height:541px){
+  html,body{height:100%;overflow:hidden}body::before{content:"";position:fixed;z-index:2;left:0;top:0;bottom:0;width:372px;background:linear-gradient(90deg,var(--ground) 326px,transparent);pointer-events:none}#map{position:fixed;inset:0;height:auto}#sheet{display:contents}#b-in,#b-out{display:block}
+  #top{width:330px;right:auto;padding:26px 0 0 28px}#top h1{font-size:47px}#top p{font-size:14.5px;margin-top:8px;line-height:1.45}
+  #tools{top:auto;bottom:22px;right:22px;transition:right .3s}.open #tools{right:calc(clamp(390px,30vw,470px) + 22px)}
+  #list,.open #list{display:flex;flex-direction:column;position:fixed;z-index:3;left:0;top:136px;bottom:0;width:330px;padding-left:28px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  #cats{flex-wrap:wrap;overflow:visible;position:static;padding:6px 0 10px;background:none;gap:4px}#cats button{height:36px;padding:0 10px;font-size:17px}
+  #rows{padding:0}#rows li+li:not([hidden]),#rows li{border:0}#rows a{min-height:0;padding:3px 10px 3px 0;gap:10px}#rows .no{font-size:18px;min-width:30px;height:30px}#rows span{font-size:20px}#rows small{display:none}
+  #rows a:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}#rows a[aria-current]{background:var(--ink);color:var(--ground)}#rows a[aria-current] .no{background:var(--red);color:var(--redink)}#rows a[aria-current] span{text-decoration:none}
+  #about{padding:14px 20px 20px 0;margin-top:auto;font-size:13px;line-height:1.55;color:var(--ink)}
+  #detail{display:block;position:fixed;z-index:6;right:0;top:0;bottom:0;width:clamp(390px,30vw,470px);background:var(--paper);overflow-y:auto;transform:translateX(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;scrollbar-width:thin}.open #detail{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  #detail>header,.lead,#detail section{padding-left:24px;padding-right:24px}.pics{padding-left:24px;padding-right:24px;scroll-padding:24px}.bar a{padding:0 18px}.next{padding:18px 24px}#detail h2{font-size:36px}.big strong{font-size:44px}
+  .pin{font-size:17px}#tags span{font-size:18px}
+  #hint{left:372px;bottom:34px;font-size:14px}#hint span{display:inline}#hint b{display:none}
+}
+</style>
+<main id="sheet">
+  <nav id="list" aria-label="設備清單"><a id="quest" href="#play-fuel-cell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19L21 12z"/></svg><span>每台都能動手玩</span><em></em><b></b></a><div id="cats" role="group" aria-label="依類別篩選"></div><ol id="rows" style="margin:0;list-style:none"></ol>
+    <div id="about"><p>中心在 2026 年 12 月 9 日揭牌，研究聚焦氫能與燃料電池關鍵技術、先進材料、製氫與儲氫、機電整合與檢測、電力電子和人工智慧應用（<a href="https://www.cna.com.tw/postwrite/chi/452528" target="_blank" rel="noopener">中央社訊息平台</a>）。</p><p>設備資料整理自中心的展示看板。模型照照片製作，機台位置、隔間和螢幕畫面是示意，小型儀器放大顯示。</p><p>「動手玩」是簡化的模擬，用來認識原理，不能當操作手冊。</p><p>整理：龔孟謙（勤益科大學生）。這不是中心的官方網站。</p></div></nav>
+  <article id="detail"></article>
+</main>
+
+<style>
+.try{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;margin:18px 16px 0;padding:13px 15px;background:var(--red);color:var(--redink)}.try svg,#quest svg{width:26px;height:26px;fill:currentColor}
+.try span{font-size:14.5px;line-height:1.45}.try strong{display:block;font:400 25px/1.12 var(--disp);padding-bottom:2px}.try:hover{background:var(--ink);color:var(--ground)}.no3d .try,.no3d #quest{display:none}
+.st{font:400 17px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.5px;white-space:nowrap;color:var(--red)}.st s{opacity:.22;text-decoration:none}.try .st{color:inherit}.try .st s{opacity:.4}#rows a[aria-current] .st{color:var(--ground)}
+#rows .got{margin-left:auto;flex:none}
+#quest{position:relative;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;background:var(--red);color:var(--redink);font:400 20px/1 var(--disp)}#quest svg{width:20px;height:20px}#quest em{margin-left:auto;font-style:normal}#quest b{position:absolute;left:0;bottom:0;height:5px;background:var(--ink)}#quest:hover{background:var(--ink);color:var(--ground)}
+@media (min-width:1080px) and (min-height:541px){#quest{flex:none;height:42px;margin:2px 14px 6px 0;padding:0 12px;font-size:19px}#rows .got{margin:0 0 0 auto}#rows .got .st{font-size:14px}.try{margin:20px 24px 0}}
+
+/* 動手玩的操作面板 */
+#play{display:none}html.play,.play body,body.play{overflow:hidden;height:100%}
+.play #sheet>*,.play #top,.play #tools,.play #hint{display:none!important}
+.play #sheet{min-height:0;height:0}
+.play #play{display:block;position:fixed;z-index:8;left:0;right:0;bottom:0;max-height:64vh;max-height:64svh;overflow-y:auto;background:var(--paper);padding:0 16px 14px;overscroll-behavior:contain}
+.play #map{position:fixed;left:0;right:0;top:0;height:calc(100vh - var(--ph,300px));height:calc(100svh - var(--ph,300px));min-height:0}
+#p-top{position:fixed;z-index:9;left:0;right:0;top:0;background:var(--paper)}
+#p-bar{display:flex;align-items:center;background:var(--ink);color:var(--ground);font:400 18px/1 var(--disp)}#p-bar button{height:46px;padding:0 15px;font:inherit}#p-bar button:hover{background:var(--red);color:var(--redink)}
+#p-exit::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border:solid;border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+#p-bar h2{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:21px;outline:0;white-space:nowrap}#p-no{background:var(--ground);color:var(--ink);font-size:17px}
+#p-say{display:flex;align-items:center;min-height:52px;padding:4px 16px;font-size:15.5px;line-height:1.42;border-bottom:1.5px solid var(--ink)}#p-say b{font-weight:600}
+.p-wait{padding:30px 0}
+.p-intro{padding-top:16px}.p-intro ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:n}.p-intro li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;padding:7px 0;line-height:1.5}.p-intro li::before{content:counter(n);font:400 25px/1 var(--disp);color:var(--red)}
+.p-note{font-size:13px;line-height:1.5;color:var(--soft);padding-top:9px}
+.p-read{display:flex;gap:16px;padding-top:9px}.p-read>div{display:block;flex:1;padding:0;border:0;font-size:13.5px;line-height:1.25}.p-read dt{white-space:nowrap}.p-read dd{font:400 29px/1.1 var(--disp);white-space:nowrap}.p-read small{font-size:.55em;padding-left:3px}.p-read .bad dd{color:var(--red)}
+.p-chart{display:block;width:100%;margin-top:8px}
+.p-log{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 0;padding:0;list-style:none}.p-log li{min-height:61px;padding:4px 5px;border:1.5px solid var(--line);font-size:13px;line-height:1.3;color:var(--ink)}.p-log b{display:block;font:400 15px/1.1 var(--disp);color:var(--soft)}.p-log .ng{border-color:var(--red)}.p-log .gd{border-color:var(--ink);background:var(--ink);color:var(--ground)}.p-log .gd b{color:var(--ground)}
+.p-btns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding-top:10px}
+.pb{min-height:50px;padding:4px 10px;border:1.5px solid var(--ink);font:400 21px/1.12 var(--disp);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.pb.go{background:var(--red);border-color:var(--red);color:var(--redink)}@media (hover:hover){.pb:not(.go):not([disabled]):hover{background:var(--fill)}}.pb.on,.pb[aria-pressed=true]{background:var(--ink)!important;color:var(--ground)}.pb[disabled]{opacity:.34;cursor:default}.pb:active:not([disabled]){transform:translateY(2px)}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;padding-top:9px}.sl>span{font:400 19px/1.1 var(--disp)}.sl output{font:400 21px/1.1 var(--disp)}.sl output small{font-size:.68em;padding-left:3px}.sl.off{opacity:.36;pointer-events:none}
+.trk{grid-column:1/-1;position:relative;height:40px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.trk::before{content:"";position:absolute;left:0;right:0;top:15px;height:10px;border:1.5px solid var(--ink)}
+.trk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.trk u{position:absolute;top:12px;height:16px;background:var(--go);text-decoration:none}.trk i{position:absolute;top:3px;width:28px;height:34px;background:linear-gradient(90deg,transparent 9px,var(--ground) 9px 11px,transparent 11px 17px,var(--ground) 17px 19px,transparent 19px),var(--ink)}.trk input:focus-visible~i{outline:3px solid var(--red);outline-offset:2px}
+.p-time{height:6px;margin:0 -16px;background:var(--line)}.p-time b{display:block;height:100%;width:0;background:var(--red)}
+.p-end{padding-top:14px}.p-end .st{display:block;font-size:42px;letter-spacing:4px}.p-end h3{font-size:30px;padding:5px 0 6px}.p-end p+p{padding-top:7px}.p-end .why{font-size:15px;line-height:1.6;color:var(--soft)}
+:root{--go:#62c37b}
+/* 遊戲中，最後一排按鈕一定看得到 */
+.p-run>.p-btns:last-child{position:sticky;bottom:-14px;z-index:2;margin-bottom:-14px;padding-bottom:14px;background:var(--paper)}
+@media (min-width:640px) and (max-height:540px){.play #map{right:47%;height:100vh;height:100svh}.play #play{left:53%;top:0;max-height:none}#p-top{position:static;margin:0 -16px}
+  #p-bar button{height:38px}#p-say{min-height:42px}.pb{min-height:44px}.p-chart{margin-top:4px}.p-read{padding-top:6px}.p-read dd{font-size:25px}
+  .sl{grid-template-columns:auto 1fr 78px;align-items:center;padding-top:2px}.sl>span{font-size:17px;min-width:3.6em}.sl output{order:3;text-align:right;font-size:19px}.trk{grid-column:auto}.p-log li{min-height:0}.p-log b{display:inline}}
+@media (min-width:1080px) and (min-height:541px){
+  .play #sheet>#list{display:flex!important}.play #top{display:block!important}.play #map{inset:0;height:auto}
+  .play #play{left:auto;top:0;width:clamp(390px,30vw,470px);max-height:none;padding:0 24px 24px}#p-top{position:static;margin:0 -24px}#p-say{padding:10px 24px;min-height:70px;font-size:17px;line-height:1.5}.p-time{margin:0 -24px}
+  .p-read{padding-top:16px}.p-read dd{font-size:36px}.p-read>div{font-size:14.5px}.sl{padding-top:16px}.sl>span{font-size:21px}.sl output{font-size:25px}.p-btns{padding-top:16px}.p-chart{margin-top:16px}.p-end h3{font-size:36px}
+}
+</style>
+<section id="play" aria-label="動手玩">
+  <div id="p-top"><div id="p-bar"><button type="button" id="p-exit">離開</button><h2 tabindex="-1"><b class="no" id="p-no"></b><span id="p-name"></span></h2><button type="button" id="p-snd" aria-pressed="true">聲音開</button></div><p id="p-say" role="status"></p></div>
+  <div id="p-main"></div>
+</section>
+
+<script src="data.js?v=20261228a"></script>
+<script src="ui.js?v=20261228a"></script>
+<script type="module">import("./map.js?v=20261228a").catch(e=>{console.error(e);window.HFUI.fail()});</script>
+</body>
+</html>
