@@ -2,7 +2,7 @@
 
 勤益科大氫能與燃料電池永續發展中心的 3D 設備地圖。可以旋轉、縮放，點任何一台機台就會拉近，看部位標示、照片、規格、可以做什麼、用在哪裡，共 13 台。每一台都有一個一分鐘左右的「動手玩」任務，直接操作 3D 機台。
 
-網址：<https://kungmengchien.uk/hydrogen-lab/>
+網址：<https://kungmengchien.uk/hydrogen-map/>
 
 ![氫能中心設備地圖](og.png)
 
